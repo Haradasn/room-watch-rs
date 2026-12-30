@@ -1,0 +1,55 @@
+[package]
+name = "roomwatch"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MIT"
+description = "Wait until something moves in front of a webcam, save one frame, print one line of JSON"
+readme = "README.md"
+publish = false
+repository = "https://github.com/Haradasn/room-watch-rs"
+keywords = ["webcam", "motion-detection", "cli", "raspberry-pi", "agent"]
+categories = ["command-line-utilities", "multimedia::video"]
+
+[features]
+default = ["camera"]
+# Opens webcams directly. Without it, only `--input` works.
+camera = [
+    "dep:nokhwa",
+    "dep:block2",
+    "dep:dispatch2",
+    "dep:objc2",
+    "dep:objc2-av-foundation",
+    "dep:objc2-core-foundation",
+    "dep:objc2-core-media",
+    "dep:objc2-core-video",
+    "dep:objc2-foundation",
+]
+
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+image = { version = "0.25", default-features = false, features = ["jpeg"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+tempfile = "3"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+nokhwa = { version = "0.10", default-features = false, features = ["input-v4l"], optional = true }
+
+[target.'cfg(windows)'.dependencies]
+nokhwa = { version = "0.10", default-features = false, features = ["input-msmf"], optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+block2 = { version = "0.6", optional = true }
+dispatch2 = { version = "0.3", optional = true }
+objc2 = { version = "0.6", optional = true }
+objc2-av-foundation = { version = "0.3", optional = true }
+objc2-core-foundation = { version = "0.3", optional = true }
+objc2-core-media = { version = "0.3", optional = true }
+objc2-core-video = { version = "0.3", optional = true }
+objc2-foundation = { version = "0.3", optional = true }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
